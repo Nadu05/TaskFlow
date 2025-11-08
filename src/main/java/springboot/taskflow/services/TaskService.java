@@ -1,37 +1,55 @@
 package springboot.taskflow.services;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import springboot.taskflow.mapper.TaskMappers;
 import springboot.taskflow.model.TaskEntity;
 import springboot.taskflow.model.UserEntity;
 import springboot.taskflow.payload.taskdto.TaskDTO;
-import springboot.taskflow.payload.taskdto.TaskResponse;
-import springboot.taskflow.payload.taskdto.UpdateTaskDTO;
 import springboot.taskflow.repositories.TaskRepository;
 import springboot.taskflow.repositories.UserRepository;
 
+import java.sql.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class TaskService {
 
-    private  final TaskRepository taskRepository;
+    @Autowired
+    private   TaskRepository taskRepository;
+
+
+
+
+
     private final UserRepository userRepository;
+
+    public TaskEntity findByID(String id) {
+        Optional<TaskEntity> optionalTask = taskRepository.findByTaskId(id);
+        if (optionalTask.isPresent()) {
+            return optionalTask.get(); // Return the TaskEntity
+        } else {
+
+            throw new RuntimeException("Task not found with id: " + id);
+        }
+    }
 
 
     public void createTask(TaskDTO task , UserDetails user) {
-        UserEntity userEntity =findUserByDetails(user) ;
+        UserEntity userEntity = (UserEntity) user;
         TaskEntity newTask = TaskMappers.toTaskEntity(task ,userEntity);
+        newTask.setCreatedAt(new Date(System.currentTimeMillis()));
         taskRepository.save(newTask);
 
     }
 
 
-    public List<TaskResponse> getAllTask(UserDetails currentUser) {
+    public List<TaskDTO> getAllTask(UserDetails currentUser) {
         UserEntity user=(UserEntity)currentUser;
 
        return taskRepository.findAllByUser(user)
@@ -40,21 +58,18 @@ public class TaskService {
                .collect(Collectors.toList());
     }
 
-    public TaskResponse updateTask(long id, UpdateTaskDTO request) {
+    public TaskDTO updateTask(String id, TaskDTO request) {
 
         TaskEntity existingTask= findTaskByID(id);
 
-        existingTask.setTaskTitle(request.getTaskTitle());
-        existingTask.setTaskDescription(request.getTaskDescription());
-        existingTask.setTaskStatus(request.getTaskStatus());
-        existingTask.setDueDate(request.getDueDate());
-        existingTask.setCompleted(request.isCompleted());
-
+        existingTask.setTitle(request.getTitle());
+        existingTask.setDescription(request.getDescription());
+        existingTask.setColumnId(request.getColumnId());
         TaskEntity updatedTask = taskRepository.save(existingTask);
         return TaskMappers.toTaskResponse(updatedTask);
     }
-    private TaskEntity findTaskByID(long id) {
-        return taskRepository.findById(id);
+    private TaskEntity findTaskByID(String id) {
+        return findByID(id);
     }
 
 
@@ -63,8 +78,10 @@ public class TaskService {
                 .orElseThrow(() -> new RuntimeException("User not found: " + userDetails.getUsername()));
     }
 
-    public void deleteTask(long id) {
-        TaskEntity deleteTask = taskRepository.findById(id);
+    public void deleteTask(String id) {
+        TaskEntity deleteTask = taskRepository.findByTaskId(id).orElseThrow(
+                () -> new RuntimeException("Task not found with id agfa: " + id)
+        );
         taskRepository.delete(deleteTask);
     }
 }

@@ -3,6 +3,7 @@ package springboot.taskflow.configuration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -39,6 +40,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         // Allow all /auth endpoints to be public
                         .requestMatchers("/auth/**").permitAll()
+
                         // All other endpoints require authentication (this is simpler and more secure)
                         .anyRequest().authenticated()
                 )

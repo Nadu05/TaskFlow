@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.sql.Date;
 import java.sql.Timestamp;
 
 
@@ -19,31 +20,26 @@ import java.sql.Timestamp;
 @Table(name = "tasks")
 public class TaskEntity {
 
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
 
-    @Column( nullable = false)
-    private String taskTitle;
+    @Column(name = "task_id")
+    private String taskId;
+
+    @Column(name = "task_title", nullable = false)
+    private String title;
 
     @Column
-    private String taskDescription;
+    private String description;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private taskStatus taskStatus;
+    @Column(name = "task_status",nullable = false)
+    private ColumnID columnId;
 
     @Column
-    private Timestamp dueDate;
-
-    @Column
-    private Timestamp allocatedTime;
-
-    @Column
-    private Boolean completed;
-
-    @Column
-    private Boolean timerActive;
+    private Date createdAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
@@ -52,4 +48,5 @@ public class TaskEntity {
 
 
 }
+
 

@@ -2,20 +2,22 @@ package springboot.taskflow.payload.taskdto;
 
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import springboot.taskflow.model.taskStatus;
+import springboot.taskflow.model.ColumnID;
 
-import java.sql.Timestamp;
+import java.sql.Date;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class TaskDTO {
-    private String taskTitle;
-    private String taskDescription;
-    private taskStatus taskStatus;
-    private Timestamp allocatedTime;
-    private Timestamp dueDate;
+    private String taskId;
+    private String title;
+    private String description;
+    private ColumnID columnId;
+    private Date createdAt;
 
 }
