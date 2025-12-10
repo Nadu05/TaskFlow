@@ -8,8 +8,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.sql.Date;
-import java.sql.Timestamp;
+import java.time.LocalDate;
+//import java.sql.Timestamp;
 
 
 @Data
@@ -39,7 +39,13 @@ public class TaskEntity {
     private ColumnID columnId;
 
     @Column
-    private Date createdAt;
+    private LocalDate createdAt;
+
+    @Column(name = "due_date")
+    private LocalDate dueDate;
+
+    @Column(name = "notification_enabled")
+    private boolean notificationEnabled;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)

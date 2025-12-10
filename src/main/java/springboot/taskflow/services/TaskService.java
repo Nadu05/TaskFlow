@@ -11,7 +11,7 @@ import springboot.taskflow.payload.taskdto.TaskDTO;
 import springboot.taskflow.repositories.TaskRepository;
 import springboot.taskflow.repositories.UserRepository;
 
-import java.sql.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -22,10 +22,6 @@ public class TaskService {
 
     @Autowired
     private   TaskRepository taskRepository;
-
-
-
-
 
     private final UserRepository userRepository;
 
@@ -43,7 +39,7 @@ public class TaskService {
     public void createTask(TaskDTO task , UserDetails user) {
         UserEntity userEntity = (UserEntity) user;
         TaskEntity newTask = TaskMappers.toTaskEntity(task ,userEntity);
-        newTask.setCreatedAt(new Date(System.currentTimeMillis()));
+        newTask.setCreatedAt(LocalDate.now());
         taskRepository.save(newTask);
 
     }

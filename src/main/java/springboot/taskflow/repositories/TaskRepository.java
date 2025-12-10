@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface TaskRepository extends JpaRepository<TaskEntity, Long> {
     List<TaskEntity> findAllByUser(UserEntity user);
     Optional<TaskEntity> findByTaskId(String taskId);
-
+    List<TaskEntity> findByNotificationEnabledTrue();
 
 
 
